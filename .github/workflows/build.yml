@@ -1,0 +1,25 @@
+name: Build Kernel
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build kernel with KernelSU-Next 3.4.2
+        uses: dabao1955/kernel_build_action@main
+        with:
+          kernel-url: https://github.com/s7m1l/kernel_xiaomi_spes
+          kernel-branch: main
+          config: vendor/spes-perf_defconfig
+          arch: arm64
+          ksu: true
+          ksu-other: true
+          ksu-url: https://github.com/KernelSU-Next/KernelSU-Next
+          ksu-version: e3292239f3
+          aosp-clang: true
+          aosp-clang-version: r584948
+          aosp-gcc: true
+          extra-make-args: '["LLVM=1","LLVM_IAS=1","KSU_VERSION_OVERRIDE=33355","KSU_VERSION_TAG_OVERRIDE=v3.4.2","Image.gz-dtb"]'
+          anykernel3: true
