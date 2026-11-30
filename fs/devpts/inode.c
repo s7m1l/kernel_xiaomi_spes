@@ -637,3 +637,15 @@ static int __init init_devpts_fs(void)
 	return err;
 }
 module_init(init_devpts_fs)
+
+#if defined(CONFIG_KSU)
+/*
+ * KSN legacy (e3292239f3) has no devpts handling, but the KernelSU
+ * coccinelle manual-hook patch calls this from fs/devpts/inode.c and
+ * drivers/tty/pty.c. No-op stub, same as in newer KernelSU forks.
+ */
+int ksu_handle_devpts(struct inode *inode)
+{
+	return 0;
+}
+#endif
