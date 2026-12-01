@@ -1,0 +1,57 @@
+name: Verify KSU Hooks
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install coccinelle
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq coccinelle
+          spatch --version
+
+      - name: Download minimal.cocci
+        run: curl -fsSL -o minimal.cocci https://raw.githubusercontent.com/dabao1955/kernel_build_action/main/kernelsu/minimal.cocci
+
+      - name: Apply cocci and report
+        run: |
+          set -u
+          FILES="fs/exec.c fs/read_write.c fs/open.c fs/stat.c fs/namespace.c fs/devpts/inode.c drivers/input/input.c drivers/tty/pty.c security/selinux/hooks.c include/linux/cred.h kernel/cred.c kernel/groups.c arch/arm/kernel/sys_arm.c"
+          for f in $FILES; do
+            if [ ! -f "$f" ]; then echo "MISSING_FILE $f"; continue; fi
+            cp "$f" "/tmp/$(echo $f | tr / _).orig"
+          done
+          for f in $FILES; do
+            [ -f "$f" ] || continue
+            spatch --very-quiet --sp-file minimal.cocci --in-place --linux-spacing "$f" || echo "spatch failed on $f"
+          done
+          echo "===== RESULTS ====="
+          FAIL=0
+          for f in $FILES; do
+            [ -f "$f" ] || continue
+            ORIG="/tmp/$(echo $f | tr / _).orig"
+            if diff -q "$ORIG" "$f" >/dev/null 2>&1; then
+              echo "NO_CHANGE $f"
+            else
+              echo "PATCHED $f:"
+              diff -u "$ORIG" "$f" | sed -n '1,60p'
+            fi
+            if ! grep -q "ksu_" "$f"; then
+              echo "NO_KSU_REF $f"
+              FAIL=1
+            fi
+          done
+          echo "===== fs/exec.c hook check ====="
+          if grep -q "ksu_handle_execveat" fs/exec.c; then
+            echo "EXEC_HOOK_PRESENT"
+            grep -n -B4 -A8 "ksu_handle_execveat" fs/exec.c
+          else
+            echo "EXEC_HOOK_MISSING"
+            FAIL=1
+          fi
+          if [ "$FAIL" -eq 0 ]; then echo "VERIFY_OK"; else echo "VERIFY_FAIL"; exit 1; fi
