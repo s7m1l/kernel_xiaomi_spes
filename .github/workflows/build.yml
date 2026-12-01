@@ -19,7 +19,7 @@ jobs:
           ksu: true
           ksu-other: true
           ksu-url: https://github.com/s7m1l/KernelSU-Next
-          ksu-version: 236f7beb50694d5c5af2da2f3e1a2575e96a95af
+          ksu-version: 0f5c0820a413ddddff37597e7ed93fe33c1abde6
           aosp-clang: true
           aosp-clang-version: r584948
           aosp-gcc: true
