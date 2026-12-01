@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      LOCALVERSION: ''
     steps:
       - name: Build kernel with KernelSU-Next 3.4.2
         uses: dabao1955/kernel_build_action@main
@@ -16,8 +18,8 @@ jobs:
           arch: arm64
           ksu: true
           ksu-other: true
-          ksu-url: https://github.com/KernelSU-Next/KernelSU-Next
-          ksu-version: e3292239f3
+          ksu-url: https://github.com/s7m1l/KernelSU-Next
+          ksu-version: 236f7beb50694d5c5af2da2f3e1a2575e96a95af
           aosp-clang: true
           aosp-clang-version: r584948
           aosp-gcc: true
